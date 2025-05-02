@@ -1,183 +1,141 @@
-import { useState, useEffect, useContext } from 'react';
-import { Form, Button } from 'react-bootstrap';
-import { Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import Swal from 'sweetalert2'; // For better alert messages
 
-import UserContext from '../context/UserContext';
+const Register = () => {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [password, setPassword] = useState('');
+  const [verifyPassword, setVerifyPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const navigate = useNavigate();
 
-export default function Register() {
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setErrorMessage('');
 
-	const {user} = useContext(UserContext);
+    if (password !== verifyPassword) {
+      setErrorMessage('Passwords do not match.');
+      return;
+    }
 
-	// State hooks to store the values of the input fields
-	const [firstName,setFirstName] = useState("");
-	const [lastName,setLastName] = useState("");
-	const [email,setEmail] = useState("");
-	const [mobileNo,setMobileNo] = useState(0);
-	const [password,setPassword] = useState("");
-	const [confirmPassword, setConfirmPassword] = useState("");
-    // State to determine whether submit button is enabled or not
-    const [isActive, setIsActive] = useState(false);
+    try {
+      const response = await fetch('http://localhost:4000/users/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
+          mobileNumber: mobileNumber,
+          password: password,
+        }),
+      });
 
-    // Check if values are successfully binded
-	console.log(firstName);
-	console.log(lastName);
-	console.log(email);
-	console.log(mobileNo);
-	console.log(password);
-	console.log(confirmPassword)
+      const data = await response.json();
 
-	useEffect(()=>{
+      if (response.ok) {
+        Swal.fire({
+          title: 'Registration Successful!',
+          text: data.message || 'You have successfully registered.',
+          icon: 'success',
+          confirmButtonText: 'Go to Login',
+        }).then(() => {
+          navigate('/login');
+        });
+      } else {
+        setErrorMessage(data.message || 'Registration failed. Please try again.');
+        console.error('Registration failed:', data);
+      }
+    } catch (error) {
+      setErrorMessage('Failed to connect to the server.');
+      console.error('Error during registration:', error);
+    }
+  };
 
-		if((firstName !== "" && lastName !== "" && email !== "" && mobileNo !== "" && password !=="" && confirmPassword !=="") && (password === confirmPassword) && (mobileNo.length === 11)){
+  return (
+    <div>
+      <h1>Register</h1>
+      <form onSubmit={handleRegister}>
+        {errorMessage && <p style={{ color: 'red' }}>{errorMessage}</p>}
 
-			setIsActive(true)
+        <div>
+          <label htmlFor="firstName">First Name:</label>
+          <input
+            type="text"
+            id="firstName"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            required
+          />
+        </div>
 
-		} else {
+        <div>
+          <label htmlFor="lastName">Last Name:</label>
+          <input
+            type="text"
+            id="lastName"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            required
+          />
+        </div>
 
-			setIsActive(false)
+        <div>
+          <label htmlFor="email">Email:</label>
+          <input
+            type="email"
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-		}
+        <div>
+          <label htmlFor="mobileNumber">Mobile Number:</label>
+          <input
+            type="tel" // Using 'tel' for mobile numbers
+            id="mobileNumber"
+            placeholder="Enter your 11 digit mobile number"
+            value={mobileNumber}
+            onChange={(e) => setMobileNumber(e.target.value)}
+            pattern="[0-9]{11}" // Basic pattern for 11 digits (can be improved)
+            required
+          />
+        </div>
 
-	},[firstName,lastName,email,mobileNo,password,confirmPassword])
+        <div>
+          <label htmlFor="password">Password:</label>
+          <input
+            type="password"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-	function registerUser(e) {
+        <div>
+          <label htmlFor="verifyPassword">Verify Password:</label>
+          <input
+            type="password"
+            id="verifyPassword"
+            value={verifyPassword}
+            onChange={(e) => setVerifyPassword(e.target.value)}
+            required
+          />
+        </div>
 
-		// Prevents page redirection via form submission
-		e.preventDefault();
+        <button type="submit">Please enter your registration details</button> {/* Using the demo button text */}
+        <p>Already have an account? <Link to="/login">Click here to log in</Link></p>
+      </form>
+    </div>
+  );
+};
 
-		fetch('http://localhost:4000/users/register',{
-
-		method: 'POST',
-		headers: {
-			"Content-Type": "application/json"
-		},
-		body: JSON.stringify({
-
-			firstName: firstName,
-			lastName: lastName,
-			email: email,
-			mobileNo: mobileNo,
-			password: password
-
-		})
-		})
-		.then(res => res.json())
-		.then(data => {
-
-		//data is the response of the api/server after it's been process as JS object through our res.json() method.
-		console.log(data);
-		//data will only contain an email property if we can properly save our user.
-		if(data.message === "User registered successfully"){
-
-			setFirstName('');
-			setLastName('');
-			setEmail('');
-			setMobileNo(0);
-			setPassword('');
-			setConfirmPassword('');
-
-			alert("Registration successful")
-			console.log(data.message);
-
-		} else if (data.message === "Email invalid") {
-
-			alert("Email is invalid");
-
-		} else if (data.message === "Mobile number is invalid") {
-
-			alert("Mobile number is invalid");
-
-		} else if (data.message === "Password must be atleast 8 characters long") {
-
-			alert("Password must be at least 8 characters");
-
-		} else {
-			
-			alert("Something went wrong.");
-
-		}
-
-		})
-	}
-
-    return (
-    	(user.id !== null) ?
-    		<Navigate to="/courses" />
-    		:
-			<Form onSubmit={(e) => registerUser(e)}>
-				<h1 className="my-5 text-center">Register</h1>
-				<Form.Group>
-					<Form.Label>First Name:</Form.Label>
-					<Form.Control 
-						type="text" 
-						placeholder="Enter First Name" 
-						required 
-						value={firstName}
-						onChange={e => {setFirstName(e.target.value)}}
-					/>
-				</Form.Group>
-				<Form.Group>
-					<Form.Label>Last Name:</Form.Label>
-					<Form.Control 
-						type="text" 
-						placeholder="Enter Last Name" 
-						required
-						value={lastName}
-						onChange={e => {setLastName(e.target.value)}}
-					/>
-				</Form.Group>
-				<Form.Group>
-					<Form.Label>Email:</Form.Label>
-					<Form.Control 
-						type="email" 
-						placeholder="Enter Email" 
-						required
-						value={email}
-						onChange={e => {setEmail(e.target.value)}}
-					/>
-				</Form.Group>
-				<Form.Group>
-					<Form.Label>Mobile No:</Form.Label>
-					<Form.Control 
-						type="number" 
-						placeholder="Enter 11 Digit No." 
-						required  
-						value={mobileNo}
-						onChange={e => {setMobileNo(e.target.value)}}
-					/>
-				</Form.Group>
-				<Form.Group>
-					<Form.Label>Password:</Form.Label>
-					<Form.Control 
-						type="password" 
-						placeholder="Enter Password" 
-						required 
-						value={password}
-						onChange={e => {setPassword(e.target.value)}}
-					/>
-				</Form.Group>
-				<Form.Group className="mb-3">
-					<Form.Label>Confirm Password:</Form.Label>
-					<Form.Control 
-						type="password" 
-						placeholder="Confirm Password" 
-						required 
-						value={confirmPassword}
-						onChange={e => {setConfirmPassword(e.target.value)}}
-					/>
-				</Form.Group>
-	            {/* conditionally render submit button based on isActive state */}
-	    	    { isActive ? 
-	    	    	<Button variant="primary" type="submit" id="submitBtn">
-	    	    		Submit
-	    	    	</Button>
-	    	        : 
-	    	        <Button variant="danger" type="submit" id="submitBtn" disabled>
-	    	        	Submit
-	    	        </Button>
-	    	    }
-					
-			</Form>
-    )
-
-}
+export default Register;
