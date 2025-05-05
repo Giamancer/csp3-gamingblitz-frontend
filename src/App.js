@@ -6,16 +6,16 @@ import { UserProvider } from './context/UserContext';
 import AppNavbar from './components/AppNavbar';
 // import Banner from './components/Banner';
 // import Highlights from './components/Highlights';
-import Courses from './pages/Courses';
-import CourseView from './pages/CourseView';
-import AddCourse from './pages/AddCourse';
+import Products from './pages/Products';
+import ProductView from './pages/ProductView';
+import AddProduct from './pages/AddProduct';
 import Home from './pages/Home';
 import Register from './pages/Register';
-import News from './pages/News';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Logout from './pages/Logout';
 import Error from './pages/Error';
+import UserOrders from './pages/UserOrders';
 
 function App() {
 
@@ -34,7 +34,7 @@ function App() {
   }
 
   useEffect(() => {
-    fetch(`http://localhost:4000/users/details`, {
+    fetch('http://localhost:4003/b3/users/details', {
       headers: {
         Authorization: `Bearer ${ localStorage.getItem('token') }`
       }
@@ -79,13 +79,13 @@ function App() {
           <Container>
             <Routes>
               <Route path="/" element ={<Home />}/>
-              <Route path="/courses" element ={<Courses />}/>
-              <Route path="/courses/:courseId" element ={<CourseView />}/>
-              <Route path="/addCourse" element={<AddCourse />} />
+              <Route path="/products" element ={<Products />}/>
+              <Route path="/products/:productId" element ={<ProductView />}/>
+              <Route path="/addProduct" element={<AddProduct />} />
+              <Route path="/userOrders" element={<UserOrders />} />
               <Route path="*" element={<Error />} />
               <Route path="/register" element ={<Register />}/>
               <Route path="/login" element ={<Login />}/>
-              <Route path="/news" element={<News />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/logout" element ={<Logout />}/>
             </Routes>

@@ -18,7 +18,7 @@ export default function Login() {
 
         // Prevents page redirection via form submission
         e.preventDefault();
-		fetch('http://localhost:4000/users/login', {
+		fetch('http://localhost:4003/b3/users/login', {
 			method: 'POST',
 			headers: {
 				"Content-Type": "application/json"
@@ -62,7 +62,7 @@ export default function Login() {
     }
 
     function retrieveUserDetails(token){
-    	fetch('http://localhost:4000/users/details', {
+    	fetch('http://localhost:4003/b3/users/details', {
     		headers: {
     			Authorization: `Bearer ${token}`
     		}
@@ -94,7 +94,7 @@ export default function Login() {
 
     return (	
 	    	(user.id !== null) ?
-	    		<Navigate to="/courses" />
+	    		<Navigate to="/products" />
 	    		:
 	        <Form onSubmit={(e) => authenticate(e)}>
 	        	<h1 className="my-5 text-center">Login</h1>

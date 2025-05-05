@@ -1,0 +1,94 @@
+import { useState, useContext } from 'react';
+import { Form, Button } from 'react-bootstrap';
+import { Navigate, useNavigate } from 'react-router-dom';
+import UserContext from '../context/UserContext';
+import { Notyf } from 'notyf';
+
+export default function AddProduct() {
+    const notyf = new Notyf();
+    const navigate = useNavigate();
+    const { user } = useContext(UserContext);
+
+    // input states
+    const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [price, setPrice] = useState("");
+
+    const createProduct = (e) => {
+        e.preventDefault(); // Prevent form submission
+
+        let token = localStorage.getItem('token');
+        console.log(token);
+
+        fetch('http://localhost:4003/b3/products/', {
+            method: 'POST',
+            headers: {
+                "Content-Type": "application/json",
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                name: name,
+                description: description,
+                price: price
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            console.log(data);
+            if (data.success) {
+                setName("");
+                setDescription("");
+                setPrice(0);
+                notyf.success("Product Added");
+                navigate("/admin"); // Redirect back to the admin dashboard
+            } else {
+                notyf.error("Error: Something Went Wrong.");
+            }
+        })
+        .catch(err => {
+            notyf.error("Error: Network issue or server is down.");
+        });
+    }
+
+    return (
+        (user.isAdmin === true) ?
+            <>
+                <h1 className="my-5 text-center">Add Product</h1>
+                <Form onSubmit={e => createProduct(e)}>
+                    <Form.Group>
+                        <Form.Label>Name:</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter Product Name"
+                            required
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                        />
+                    </Form.Group>
+                    <Form.Group>
+                        <Form.Label>Description:</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter Description"
+                            required
+                            value={description}
+                            onChange={e => setDescription(e.target.value)}
+                        />
+                    </Form.Group>
+                    <Form.Group>
+                        <Form.Label>Price:</Form.Label>
+                        <Form.Control
+                            type="number"
+                            placeholder="Enter Price"
+                            required
+                            value={price}
+                            onChange={e => setPrice(e.target.value)}
+                        />
+                    </Form.Group>
+                    <Button variant="primary" type="submit" className="my-5">Submit</Button>
+                </Form>
+            </>
+        : 
+        <Navigate to="/admin" />
+    )
+}

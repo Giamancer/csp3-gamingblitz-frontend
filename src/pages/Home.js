@@ -1,21 +1,21 @@
 import Banner from '../components/Banner';
 import Highlights from '../components/Highlights';
-import FeaturedCourses from '../components/FeaturedCourses';
+import FeaturedProducts from '../components/FeaturedProducts';
 
 export default function Home() {
 
-	 const data = {
-        title: "Zuitt Coding Bootcamp",
-        content: "Opportunities for everyone, everywhere",
-        destination: "/courses",
-        buttonLabel: "Enroll now!"
-    }
+	const data = {
+		title: "Welcome to GamingBlitz",
+		content: "Quality products delivered fast and hassle-free",
+		destination: "/products",
+		buttonLabel: "Shop now!"
+	}
 
 	return (
 		<>
 			<Banner data={data} />
-			<FeaturedCourses />
 			<Highlights />
+			<FeaturedProducts />
 		</>
 	)
 }

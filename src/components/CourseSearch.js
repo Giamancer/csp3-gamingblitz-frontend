@@ -7,7 +7,7 @@ const CourseSearch = () => {
 
   const handleSearch = async () => {
     try {
-      const response = await fetch(`http://localhost:4000/courses/search`, {
+      const response = await fetch(`http://localhost:4003/b3/courses/search`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

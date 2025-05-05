@@ -1,34 +1,48 @@
 import { useState, useEffect } from 'react';
-import CourseCard from './CourseCard';
-import CourseSearch from './CourseSearch';
+import { Row, Col } from 'react-bootstrap';
+import ProductCard from './ProductCard';  // Importing the ProductCard component
 
-export default function UserView({coursesData}) {
-
-    const [courses, setCourses] = useState([])
+export default function UserView() {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true); // Track loading state
 
     useEffect(() => {
-        console.log(coursesData);
+        const fetchData = () => {
+            fetch('http://localhost:4003/b3/products/active')  // Public route for active products
+                .then(res => res.json())
+                .then(data => {
+                    console.log("Fetched active products:", data); // Debug log
+                    setProducts(data); // Set active products
+                    setLoading(false); // Done loading
+                })
+                .catch(err => {
+                    console.error("Error fetching products:", err);
+                    setLoading(false); // Done loading even in error case
+                });
+        };
 
-        const coursesArr = coursesData.map(course => {
-            //only render the active courses
-            if(course.isActive === true) {
-                return (
-                    <CourseCard courseProp={course} key={course._id}/>
-                    )
-            } else {
-                return null;
-            }
-        })
+        fetchData();
+    }, []); // Empty dependency array ensures this runs once on component mount
 
-        //set the courses state to the result of our map function, to bring our returned course component outside of the scope of our useEffect where our return statement below can see.
-        setCourses(coursesArr)
-
-    }, [coursesData])
-
-    return(
+    return (
         <>
-            <CourseSearch />
-            { courses }
+            <h1 className="text-center my-4">Our Products</h1>
+
+            {loading ? (
+                <p className="text-center">Loading products...</p>
+            ) : (
+                <Row className="g-4">
+                    {products.length > 0 ? (
+                        products.map(product => (
+                            <Col xs={12} md={6} lg={4} key={product._id}>
+                                <ProductCard productProp={product} />
+                            </Col>
+                        ))
+                    ) : (
+                        <p className="text-center">No active products available.</p>
+                    )}
+                </Row>
+            )}
         </>
-        )
+    );
 }

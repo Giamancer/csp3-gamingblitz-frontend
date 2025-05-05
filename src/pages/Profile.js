@@ -12,7 +12,7 @@ export default function Profile(){
     const [details,setDetails] = useState({});
 
     useEffect(() => {
-	    fetch(`http://localhost:4000/users/details`, {
+	    fetch('http://localhost:4003/b3/users/details', {
 			headers: {
 				Authorization: `Bearer ${ localStorage.getItem('token') }`
 			}

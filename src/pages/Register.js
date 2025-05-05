@@ -6,7 +6,7 @@ const Register = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
+  const [mobileNo, setMobileNo] = useState('');
   const [password, setPassword] = useState('');
   const [verifyPassword, setVerifyPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -22,17 +22,17 @@ const Register = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:4000/users/register', {
+      const response = await fetch('http://localhost:4003/b3/users/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          firstName: firstName,
-          lastName: lastName,
-          email: email,
-          mobileNumber: mobileNumber,
-          password: password,
+          firstName,
+          lastName,
+          email,
+          mobileNo, // 👈 updated key name to match backend
+          password,
         }),
       });
 
@@ -97,14 +97,14 @@ const Register = () => {
         </div>
 
         <div>
-          <label htmlFor="mobileNumber">Mobile Number:</label>
+          <label htmlFor="mobileNo">Mobile Number:</label>
           <input
-            type="tel" // Using 'tel' for mobile numbers
-            id="mobileNumber"
-            placeholder="Enter your 11 digit mobile number"
-            value={mobileNumber}
-            onChange={(e) => setMobileNumber(e.target.value)}
-            pattern="[0-9]{11}" // Basic pattern for 11 digits (can be improved)
+            type="tel"
+            id="mobileNo"
+            placeholder="Enter your 11-digit mobile number"
+            value={mobileNo}
+            onChange={(e) => setMobileNo(e.target.value)}
+            pattern="[0-9]{11}"
             required
           />
         </div>
@@ -131,7 +131,7 @@ const Register = () => {
           />
         </div>
 
-        <button type="submit">Please enter your registration details</button> {/* Using the demo button text */}
+        <button type="submit">Register</button>
         <p>Already have an account? <Link to="/login">Click here to log in</Link></p>
       </form>
     </div>

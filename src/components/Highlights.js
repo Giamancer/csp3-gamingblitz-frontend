@@ -7,10 +7,10 @@ export default function Highlights() {
 		        <Card className="cardHighlight p-3">
 		            <Card.Body>
 		                <Card.Title>
-		                    <h2>Learn from Home</h2>
+		                    <h2>Shop from Home</h2>
 		                </Card.Title>
 		                <Card.Text>
-		                    Pariatur adipisicing aute do amet dolore cupidatat. Eu labore aliqua eiusmod commodo occaecat mollit ullamco labore minim. Minim irure fugiat anim ea sint consequat fugiat laboris id. Lorem elit irure mollit officia incididunt ea ullamco laboris excepteur amet. Cillum pariatur consequat adipisicing aute ex.
+		                    Enjoy a seamless shopping experience right from the comfort of your home. Browse thousands of quality products, get exclusive deals, and have your items delivered to your doorstep.
 		                </Card.Text>
 		            </Card.Body>
 		        </Card>
@@ -19,10 +19,10 @@ export default function Highlights() {
 		        <Card className="cardHighlight p-3">
 		            <Card.Body>
 		                <Card.Title>
-		                    <h2>Study Now, Pay Later</h2>
+		                    <h2>Affordable Prices</h2>
 		                </Card.Title>
 		                <Card.Text>
-		                    Ex Lorem cillum consequat ad. Consectetur enim sunt amet sit nulla dolor exercitation est pariatur aliquip minim. Commodo velit est in id anim deserunt ullamco sint aute amet. Adipisicing est Lorem aliquip anim occaecat consequat in magna nisi occaecat consequat et. Reprehenderit elit dolore sunt labore qui.
+		                    We believe shopping shouldn't break the bank. Discover daily deals, seasonal sales, and budget-friendly options without compromising on quality.
 		                </Card.Text>
 		            </Card.Body>
 		        </Card>
@@ -31,14 +31,14 @@ export default function Highlights() {
 		        <Card className="cardHighlight p-3">
 		            <Card.Body>
 		                <Card.Title>
-		                    <h2>Be Part of Our Community</h2>
+		                    <h2>Fast & Reliable Delivery</h2>
 		                </Card.Title>
 		                <Card.Text>
-		                    Minim nostrud dolore consequat ullamco minim aliqua tempor velit amet. Officia occaecat non cillum sit incididunt id pariatur. Mollit tempor laboris commodo anim mollit magna ea reprehenderit fugiat et reprehenderit tempor. Qui ea Lorem dolor in ad nisi anim. Culpa adipisicing enim et officia exercitation adipisicing.
+		                    Our trusted couriers make sure your purchases arrive on time, every time. Track your orders in real time and enjoy worry-free shipping anywhere in the country.
 		                </Card.Text>
 		            </Card.Body>
 		        </Card>
 		    </Col>
 		</Row>
-	)
+	);
 }
