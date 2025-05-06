@@ -9,6 +9,7 @@ import AppNavbar from './components/AppNavbar';
 import Products from './pages/Products';
 import ProductView from './pages/ProductView';
 import AddProduct from './pages/AddProduct';
+import CartView from './pages/CartView';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
