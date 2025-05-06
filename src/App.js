@@ -88,6 +88,7 @@ function App() {
               <Route path="/login" element ={<Login />}/>
               <Route path="/profile" element={<Profile />} />
               <Route path="/logout" element ={<Logout />}/>
+              <Route path="/cart" element={<CartView />} />
             </Routes>
           </Container>
         </Router>
