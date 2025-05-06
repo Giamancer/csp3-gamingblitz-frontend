@@ -8,7 +8,8 @@ export default function ArchiveProduct({ product, isActive, fetchData }) {
     const [productId] = useState(product._id);
 
     const archiveToggle = () => {
-        fetch(`http://localhost:4003/b3/products/${productId}/archive`, {
+
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/products/${productId}/archive`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
@@ -28,7 +29,7 @@ export default function ArchiveProduct({ product, isActive, fetchData }) {
     };
 
     const activateToggle = () => {
-        fetch(`http://localhost:4003/b3/products/${productId}/activate`, {
+        fetch(`h${process.env.REACT_APP_API_BASE_URL}/products/${productId}/activate`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',

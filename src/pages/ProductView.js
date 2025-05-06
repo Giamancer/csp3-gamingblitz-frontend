@@ -31,7 +31,7 @@ export default function ProductView() {
         console.log("Fetching product ID:", productId);
 
         // Fetch product details from the API
-        fetch(`http://localhost:4003/b3/products/${productId}`)
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/products/${productId}`)
             .then(async (res) => {
                 const contentType = res.headers.get("content-type");
                 if (!contentType || !contentType.includes("application/json")) {

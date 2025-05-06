@@ -10,8 +10,8 @@ export default function Products() {
 
     const fetchData = () => {
         const fetchUrl = user.isAdmin
-            ? 'http://localhost:4003/b3/products/all'
-            : 'http://localhost:4003/products/active';  // Ensure this endpoint is correct for active products
+            ? `${process.env.REACT_APP_API_BASE_URL}/products/all`
+            : `${process.env.REACT_APP_API_BASE_URL}/products/active`;  // Ensure this endpoint is correct for active products
 
         fetch(fetchUrl, {
             headers: {

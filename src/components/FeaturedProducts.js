@@ -7,7 +7,7 @@ export default function FeaturedProducts() {
     const [previews, setPreviews] = useState([]);
 
     useEffect(() => {
-        fetch('http://localhost:4003/b3/products/active')
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/products/active`)
             .then(res => res.json())
             .then(data => {
                 console.log(data);

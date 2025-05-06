@@ -20,7 +20,7 @@ export default function AddProduct() {
         let token = localStorage.getItem('token');
         console.log(token);
 
-        fetch('http://localhost:4003/b3/products/', {
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/products/`, {
             method: 'POST',
             headers: {
                 "Content-Type": "application/json",

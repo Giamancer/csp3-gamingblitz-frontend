@@ -18,7 +18,7 @@ export default function Login() {
 
         // Prevents page redirection via form submission
         e.preventDefault();
-		fetch('http://localhost:4003/b3/users/login', {
+		fetch(`${process.env.REACT_APP_API_BASE_URL}/users/login`, {
 			method: 'POST',
 			headers: {
 				"Content-Type": "application/json"
@@ -62,7 +62,7 @@ export default function Login() {
     }
 
     function retrieveUserDetails(token){
-    	fetch('http://localhost:4003/b3/users/details', {
+    	fetch(`${process.env.REACT_APP_API_BASE_URL}/users/details`, {
     		headers: {
     			Authorization: `Bearer ${token}`
     		}

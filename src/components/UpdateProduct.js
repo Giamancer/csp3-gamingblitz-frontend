@@ -21,7 +21,7 @@ export default function UpdateProduct({ product, show, handleClose, fetchData })
             const token = localStorage.getItem('token');
 
             const response = await fetch(
-                `${import.meta.env.VITE_API_BASE_URL}/products/${product._id}/update`,
+                `${process.env.REACT_APP_API_BASE_URL}/products/${product._id}/update`,
                 {
                     method: 'PUT',
                     headers: {

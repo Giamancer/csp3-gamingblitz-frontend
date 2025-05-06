@@ -8,7 +8,7 @@ export default function UserView() {
 
     useEffect(() => {
         const fetchData = () => {
-            fetch('http://localhost:4003/b3/products/active')  // Public route for active products
+            fetch(`${process.env.REACT_APP_API_BASE_URL}/products/active`)  // Public route for active products
                 .then(res => res.json())
                 .then(data => {
                     console.log("Fetched active products:", data); // Debug log

@@ -8,7 +8,7 @@ export default function UserOrders() {
 
     useEffect(() => {
         // Fetching all orders from the backend
-        fetch('http://localhost:4003/b3/order/all-orders', {
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/order/all-orders`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
