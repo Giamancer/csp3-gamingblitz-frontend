@@ -17,7 +17,7 @@ const CartView = () => {
         const token = localStorage.getItem('token');
         if (token && user.id) {
             try {
-                const response = await fetch('http://localhost:4003/b3/cart', { // Replace with your actual endpoint
+                const response = await fetch('${process.env.REACT_APP_API_BASE_URL}/b3/cart', { // Replace with your actual endpoint
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -42,7 +42,7 @@ const CartView = () => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
-                const response = await fetch(`http://localhost:4003/b3/cart/remove/${itemId}`, { // Replace with your actual endpoint
+                const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/b3/cart/remove/${itemId}`, { // Replace with your actual endpoint
                     method: 'DELETE',
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -63,7 +63,7 @@ const CartView = () => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
-                const response = await fetch('http://localhost:4003/b3/cart/clear', { // Replace with your actual endpoint
+                const response = await fetch('${process.env.REACT_APP_API_BASE_URL}/b3/cart/clear', { // Replace with your actual endpoint
                     method: 'DELETE',
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -84,7 +84,7 @@ const CartView = () => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
-                const response = await fetch(`http://localhost:4003/b3/cart/update/${itemId}`, { // Replace with your actual endpoint
+                const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/b3/cart/update/${itemId}`, { // Replace with your actual endpoint
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
@@ -125,7 +125,7 @@ const CartView = () => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
-                const response = await fetch('http://localhost:4003/b3/checkout', { // Replace with your actual checkout endpoint
+                const response = await fetch('${process.env.REACT_APP_API_BASE_URL}/b3/checkout', { // Replace with your actual checkout endpoint
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
