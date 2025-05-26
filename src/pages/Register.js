@@ -1,141 +1,154 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Form, Button } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
-import Swal from 'sweetalert2'; // For better alert messages
+import Swal from 'sweetalert2';
 
-const Register = () => {
+export default function Register() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [mobileNo, setMobileNo] = useState('');
   const [password, setPassword] = useState('');
   const [verifyPassword, setVerifyPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  function handleRegister(e) {
     e.preventDefault();
-    setErrorMessage('');
 
     if (password !== verifyPassword) {
-      setErrorMessage('Passwords do not match.');
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: 'Passwords do not match!',
+      });
       return;
     }
 
-    try {
-      const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/users/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
-          mobileNo, // 👈 updated key name to match backend
-          password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
+    fetch(`${process.env.REACT_APP_API_BASE_URL}/users/register`, {
+      method: 'POST',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        email,
+        mobileNo,
+        password
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.message && data.message === "Email already exists") {
         Swal.fire({
-          title: 'Registration Successful!',
-          text: data.message || 'You have successfully registered.',
+          icon: 'error',
+          title: 'Registration Failed',
+          text: data.message,
+        });
+      } else if (data.message) {
+        Swal.fire({
           icon: 'success',
-          confirmButtonText: 'Go to Login',
+          title: 'Registration Successful!',
+          text: data.message,
         }).then(() => {
           navigate('/login');
         });
-      } else {
-        setErrorMessage(data.message || 'Registration failed. Please try again.');
-        console.error('Registration failed:', data);
+
+        // Clear inputs
+        setFirstName('');
+        setLastName('');
+        setEmail('');
+        setMobileNo('');
+        setPassword('');
+        setVerifyPassword('');
       }
-    } catch (error) {
-      setErrorMessage('Failed to connect to the server.');
-      console.error('Error during registration:', error);
-    }
-  };
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Something went wrong',
+        text: 'Please try again later.',
+      });
+    });
+  }
 
   return (
-    <div>
-      <h1>Register</h1>
-      <form onSubmit={handleRegister}>
-        {errorMessage && <p style={{ color: 'red' }}>{errorMessage}</p>}
+    <div className="d-flex justify-content-center align-items-center vh-100">
+      <Form onSubmit={handleRegister} style={{ width: '360px' }}>
+        <h2 className="mb-4 text-center">Register</h2>
 
-        <div>
-          <label htmlFor="firstName">First Name:</label>
-          <input
-            type="text"
-            id="firstName"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            required
+        <Form.Group className="mb-3" controlId="firstName">
+          <Form.Label>First Name</Form.Label>
+          <Form.Control 
+            type="text" 
+            value={firstName} 
+            onChange={e => setFirstName(e.target.value)} 
+            required 
           />
-        </div>
+        </Form.Group>
 
-        <div>
-          <label htmlFor="lastName">Last Name:</label>
-          <input
-            type="text"
-            id="lastName"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            required
+        <Form.Group className="mb-3" controlId="lastName">
+          <Form.Label>Last Name</Form.Label>
+          <Form.Control 
+            type="text" 
+            value={lastName} 
+            onChange={e => setLastName(e.target.value)} 
+            required 
           />
-        </div>
+        </Form.Group>
 
-        <div>
-          <label htmlFor="email">Email:</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+        <Form.Group className="mb-3" controlId="email">
+          <Form.Label>Email</Form.Label>
+          <Form.Control 
+            type="email" 
+            value={email} 
+            onChange={e => setEmail(e.target.value)} 
+            required 
           />
-        </div>
+        </Form.Group>
 
-        <div>
-          <label htmlFor="mobileNo">Mobile Number:</label>
-          <input
+        <Form.Group className="mb-3" controlId="mobileNo">
+          <Form.Label>Mobile Number</Form.Label>
+          <Form.Control 
             type="tel"
-            id="mobileNo"
-            placeholder="Enter your 11-digit mobile number"
-            value={mobileNo}
-            onChange={(e) => setMobileNo(e.target.value)}
             pattern="[0-9]{11}"
-            required
+            placeholder="Enter 11-digit mobile number"
+            value={mobileNo}
+            onChange={e => setMobileNo(e.target.value)}
+            required 
           />
+        </Form.Group>
+
+        <Form.Group className="mb-3" controlId="password">
+          <Form.Label>Password</Form.Label>
+          <Form.Control 
+            type="password" 
+            value={password} 
+            onChange={e => setPassword(e.target.value)} 
+            required 
+          />
+        </Form.Group>
+
+        <Form.Group className="mb-3" controlId="verifyPassword">
+          <Form.Label>Verify Password</Form.Label>
+          <Form.Control 
+            type="password" 
+            value={verifyPassword} 
+            onChange={e => setVerifyPassword(e.target.value)} 
+            required 
+          />
+        </Form.Group>
+
+        <div className="d-grid">
+          <Button variant="primary" type="submit">Register</Button>
         </div>
 
-        <div>
-          <label htmlFor="password">Password:</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="verifyPassword">Verify Password:</label>
-          <input
-            type="password"
-            id="verifyPassword"
-            value={verifyPassword}
-            onChange={(e) => setVerifyPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <button type="submit">Register</button>
-        <p>Already have an account? <Link to="/login">Click here to log in</Link></p>
-      </form>
+        <p className="mt-3 text-center">
+          Already have an account? <Link to="/login">Click here to log in</Link>
+        </p>
+      </Form>
     </div>
   );
-};
-
-export default Register;
+}
