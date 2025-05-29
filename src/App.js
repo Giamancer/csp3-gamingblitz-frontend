@@ -1,10 +1,11 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
-
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import { UserProvider } from './context/UserContext';
 import { CartProvider } from './context/CartContext';
 
 import AppNavbar from './components/AppNavbar';
+import Footer from './components/Footer'; // Imported new Footer component
 
 import Home from './pages/Home';
 import Products from './pages/Products';
@@ -24,8 +25,9 @@ function App() {
     <UserProvider>
       <CartProvider>
         <Router>
+          <div className="d-flex flex-column min-vh-100">
           <AppNavbar />
-          <Container>
+          <Container className="flex-grow-1">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/products" element={<Products />} />
@@ -41,6 +43,8 @@ function App() {
               <Route path="*" element={<Error />} />
             </Routes>
           </Container>
+          <Footer /> {/* New Footer component */}
+          </div>
         </Router>
       </CartProvider>
     </UserProvider>
