@@ -1,11 +1,75 @@
-import React from 'react'
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 
-//Creates a Context object
-//A context object as the name states is a data type of an object that can be used to store information that can be shared to other components within the app.
-//The context object is a different approach to passing information between components and allows easier access by avoiding the use of prop-drilling
-const UserContext = React.createContext()
+const UserContext = createContext();
 
-//The "Provider" component allows other components to consume/use the context object and supply the necessary information needed to the context object.
-export const UserProvider = UserContext.Provider;
+export function UserProvider({ children }) {
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [user, setUser] = useState({ id: null, isAdmin: null });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch user details when token changes
+  useEffect(() => {
+    if (!token) {
+      setUser({ id: null, isAdmin: null });
+      return;
+    }
+
+    async function fetchUserDetails() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/users/details`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to fetch user details');
+        }
+
+        const data = await res.json();
+        setUser({ id: data._id, isAdmin: data.isAdmin });
+      } catch (err) {
+        setUser({ id: null, isAdmin: null });
+        setToken(null);
+        localStorage.removeItem('token');
+        setError(err.message || 'Error fetching user details');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchUserDetails();
+  }, [token]);
+
+  // Login: save token, set state, fetch user handled by useEffect above
+  const login = useCallback((newToken) => {
+    localStorage.setItem('token', newToken);
+    setToken(newToken);
+  }, []);
+
+  // Logout: clear everything
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser({ id: null, isAdmin: null });
+  }, []);
+
+  return (
+    <UserContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        error,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </UserContext.Provider>
+  );
+}
 
 export default UserContext;

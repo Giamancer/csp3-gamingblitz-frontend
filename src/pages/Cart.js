@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Container, Table, Button, Spinner, Alert, Form } from 'react-bootstrap';
 import CartContext from '../context/CartContext';
 
@@ -12,8 +12,22 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
     clearCart,
-    checkout,
+    checkout: contextCheckout,
   } = useContext(CartContext);
+
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
+  // Wrap the context checkout to handle success state
+  const checkout = async () => {
+    try {
+      await contextCheckout();
+      // If no errors thrown, assume success and show success page
+      setCheckoutSuccess(true);
+    } catch {
+      // Errors are already handled inside contextCheckout via notifications
+      // So no extra handling here
+    }
+  };
 
   if (loading) {
     return (
@@ -28,6 +42,23 @@ export default function CartPage() {
     return (
       <Container className="py-5">
         <Alert variant="danger">{error}</Alert>
+      </Container>
+    );
+  }
+
+  if (checkoutSuccess) {
+    return (
+      <Container className="py-5 text-center">
+        <Alert variant="success" className="mb-4">
+          <h3>Thank you for your purchase!</h3>
+          <p>Your order has been placed successfully.</p>
+        </Alert>
+        <Button
+          variant="primary"
+          onClick={() => setCheckoutSuccess(false)}
+        >
+          Continue Shopping
+        </Button>
       </Container>
     );
   }
@@ -55,8 +86,8 @@ export default function CartPage() {
         </thead>
         <tbody>
           {cartItems.map((item) => {
-            const product = item.productId || {};
-            const id = product._id || item._id;
+            const product = typeof item.productId === 'object' ? item.productId : {};
+            const id = product._id || item.productId || item._id || item.id;
             const name = product.name || 'Unknown Product';
             const price = product.price ?? 0;
             const quantity = item.quantity ?? 1;
@@ -71,7 +102,10 @@ export default function CartPage() {
                     min="1"
                     value={quantity}
                     disabled={updating}
-                    onChange={(e) => updateQuantity(product._id, parseInt(e.target.value, 10))}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      if (val > 0) updateQuantity(id, val);
+                    }}
                   />
                 </td>
                 <td>₱{price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</td>
@@ -81,7 +115,7 @@ export default function CartPage() {
                     variant="danger"
                     size="sm"
                     disabled={updating}
-                    onClick={() => removeFromCart(product._id)}
+                    onClick={() => removeFromCart(id)}
                   >
                     Remove
                   </Button>

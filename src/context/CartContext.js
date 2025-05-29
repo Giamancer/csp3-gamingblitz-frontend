@@ -1,18 +1,20 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react';
+import UserContext from './UserContext';
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 
 const notyf = new Notyf();
 const CartContext = createContext();
 
-export function CartProvider({ children, token }) {
+export function CartProvider({ children }) {
+  const { token } = useContext(UserContext);  // get token internally now
+
   const [cartItems, setCartItems] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch cart from backend, expected to return cartItems with full details (name, price, quantity)
   const fetchCart = async () => {
     if (!token) {
       setCartItems([]);
@@ -48,10 +50,8 @@ export function CartProvider({ children, token }) {
 
   useEffect(() => {
     fetchCart();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // Add to cart now receives productId, price, quantity separately for clarity
   const addToCart = async (productId, price, quantity) => {
     if (!token) {
       notyf.error('Please log in to add items to cart');
@@ -72,7 +72,6 @@ export function CartProvider({ children, token }) {
         throw new Error(data.message || 'Failed to add item to cart');
       }
       notyf.success(data.message || 'Item added to cart!');
-      // Refresh cart after adding
       await fetchCart();
     } catch (err) {
       notyf.error(err.message || 'Error adding to cart');
@@ -83,6 +82,10 @@ export function CartProvider({ children, token }) {
 
   const updateQuantity = async (productId, newQty) => {
     if (newQty < 1) return;
+    if (!token) {
+      notyf.error('Please log in to update cart');
+      return;
+    }
     try {
       setUpdating(true);
       const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/cart/update-cart-quantity`, {
@@ -107,6 +110,10 @@ export function CartProvider({ children, token }) {
   };
 
   const removeFromCart = async (productId) => {
+    if (!token) {
+      notyf.error('Please log in to remove items');
+      return;
+    }
     try {
       setUpdating(true);
       const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/cart/${productId}/remove-from-cart`, {
@@ -124,6 +131,10 @@ export function CartProvider({ children, token }) {
   };
 
   const clearCart = async () => {
+    if (!token) {
+      notyf.error('Please log in to clear the cart');
+      return;
+    }
     try {
       setUpdating(true);
       const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/cart/clear-cart`, {
@@ -140,37 +151,43 @@ export function CartProvider({ children, token }) {
     }
   };
 
-  const checkout = async () => {
-    if (cartItems.length === 0) {
-      notyf.error('Your cart is empty');
-      return;
-    }
-    try {
-      setUpdating(true);
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/orders/checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.error?.includes('Product with ID') && data.error?.includes('not found')) {
-          notyf.error('One or more products in your cart are no longer available.');
-          return;
-        }
-        throw new Error(data.error || data.message || 'Checkout failed');
+const checkout = async () => {
+  if (!token) {
+    notyf.error('Please log in to checkout');
+    return null;
+  }
+  if (cartItems.length === 0) {
+    notyf.error('Your cart is empty');
+    return null;
+  }
+  try {
+    setUpdating(true);
+    const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/order/checkout`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.error?.includes('Product with ID') && data.error?.includes('not found')) {
+        notyf.error('One or more products in your cart are no longer available.');
+        return null;
       }
-      notyf.success(data.message || 'Order created successfully!');
-      setCartItems([]);
-      setTotalPrice(0);
-    } catch (err) {
-      notyf.error(err.message || 'Checkout error');
-    } finally {
-      setUpdating(false);
+      throw new Error(data.error || data.message || 'Checkout failed');
     }
-  };
+    notyf.success(data.message || 'Order created successfully!');
+    setCartItems([]);
+    setTotalPrice(0);
+    return data;  // <-- Return checkout success data
+  } catch (err) {
+    notyf.error(err.message || 'Checkout error');
+    return null;
+  } finally {
+    setUpdating(false);
+  }
+};
 
   return (
     <CartContext.Provider
