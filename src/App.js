@@ -1,16 +1,17 @@
-import Container from 'react-bootstrap/Container';
-import { BrowserRouter as Router } from 'react-router-dom';
-import { Route, Routes } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Container from 'react-bootstrap/Container';
+
 import { UserProvider } from './context/UserContext';
+import { CartProvider } from './context/CartContext';
+
 import AppNavbar from './components/AppNavbar';
-// import Banner from './components/Banner';
-// import Highlights from './components/Highlights';
+
+import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductView from './pages/ProductView';
 import AddProduct from './pages/AddProduct';
-import CartView from './pages/CartView';
-import Home from './pages/Home';
+import Cart from './pages/Cart'; 
 import Register from './pages/Register';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
@@ -19,83 +20,79 @@ import Error from './pages/Error';
 import UserOrders from './pages/UserOrders';
 
 function App() {
-
-  //State hook for the user state is defined here to allow it to have a global scope
-  //This can be achieved using prop drilling or via react context
-  //This will be used to store the user information and will be used for validating if a user is logged in on the app or not
   const [user, setUser] = useState({
     id: null,
     isAdmin: null
-  })
+  });
 
+  const [token, setToken] = useState(localStorage.getItem('token'));
 
-  //Function for clearing localStorage on logout
-  function unsetUser(){
-    localStorage.clear()
+  function unsetUser() {
+    localStorage.clear();
+    setToken(null);
+    setUser({ id: null, isAdmin: null });
   }
 
   useEffect(() => {
+    const storedToken = localStorage.getItem('token');
+    if (!storedToken) {
+      setUser({ id: null, isAdmin: null });
+      setToken(null);
+      return;
+    }
+
     fetch(`${process.env.REACT_APP_API_BASE_URL}/users/details`, {
       headers: {
-        Authorization: `Bearer ${ localStorage.getItem('token') }`
+        Authorization: `Bearer ${storedToken}`
       }
     })
-    .then(res => res.json())
-    .then(data => {
-      console.log(data)
-      console.log(typeof data !== "undefined")
-      // Set the user states values with the user details upon successful login.
-      if (typeof data !== "undefined") {
+      .then(res => res.json())
+      .then(data => {
+        if (data && data._id) {
+          setUser({
+            id: data._id,
+            isAdmin: data.isAdmin
+          });
+          setToken(storedToken);
+        } else {
+          setUser({ id: null, isAdmin: null });
+          setToken(null);
+        }
+      })
+      .catch(() => {
+        setUser({ id: null, isAdmin: null });
+        setToken(null);
+      });
+  }, []);
 
-        setUser({
-          id: data._id,
-          isAdmin: data.isAdmin
-        });
-
-      // Else set the user states to the initial values
-      } else {
-
-        setUser({
-          id: null,
-          isAdmin: null
-        });
-
-      }
-
-    })
-  }, [])
-
-  //Used to check if the user information is properly stored upon login and the localStorage information is cleared upon logout
-  useEffect(()=> {
-    console.log(user);
-    console.log(localStorage)
-  }, [user])
-
+  useEffect(() => {
+    setToken(localStorage.getItem('token'));
+  }, [user]);
 
   return (
-    <>
-      <UserProvider value ={{user, setUser, unsetUser}}>
+    <UserProvider value={{ user, setUser, unsetUser }}>
+      <CartProvider token={token}>
         <Router>
           <AppNavbar />
           <Container>
             <Routes>
-              <Route path="/" element ={<Home />}/>
-              <Route path="/products" element ={<Products />}/>
-              <Route path="/products/:productId" element ={<ProductView />}/>
+              <Route path="/" element={<Home />} />
+              <Route path="/products" element={<Products />} />
+              <Route path="/products/:productId" element={<ProductView />} />
               <Route path="/addProduct" element={<AddProduct />} />
               <Route path="/userOrders" element={<UserOrders />} />
-              <Route path="*" element={<Error />} />
-              <Route path="/register" element ={<Register />}/>
-              <Route path="/login" element ={<Login />}/>
+              <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<Login />} />
               <Route path="/profile" element={<Profile />} />
-              <Route path="/logout" element ={<Logout />}/>
-              <Route path="/cart" element={<CartView />} />
+              <Route path="/logout" element={<Logout />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="*" element={<Error />} />
             </Routes>
           </Container>
         </Router>
-      </UserProvider>
-    </>
-  )
+      </CartProvider>
+    </UserProvider>
+  );
 }
 
-export default App
+export default App;

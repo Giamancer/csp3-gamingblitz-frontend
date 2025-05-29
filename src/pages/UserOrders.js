@@ -7,7 +7,6 @@ export default function UserOrders() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Fetching all orders from the backend
         fetch(`${process.env.REACT_APP_API_BASE_URL}/order/all-orders`, {
             method: 'GET',
             headers: {
@@ -18,7 +17,7 @@ export default function UserOrders() {
             .then(res => res.json())
             .then(data => {
                 if (data.orders) {
-                    setOrders(data.orders); // Set the orders data in state
+                    setOrders(data.orders);
                 } else {
                     console.error('Error fetching orders:', data.message);
                 }
@@ -38,10 +37,11 @@ export default function UserOrders() {
                     </Button>
                 </Col>
             </Row>
-            
+
             <Table striped bordered hover responsive className="mt-4">
                 <thead className="text-center">
                     <tr>
+                        <th>Email</th>
                         <th>Order ID</th>
                         <th>User ID</th>
                         <th>Product(s)</th>
@@ -52,14 +52,17 @@ export default function UserOrders() {
                 <tbody>
                     {orders.map(order => (
                         <tr key={order._id}>
+                            <td>{order.userId?.email || 'N/A'}</td>
                             <td>{order._id}</td>
-                            <td>{order.userId}</td>
+                            <td>{order.userId?._id || 'N/A'}</td>
                             <td>
-                                {order.products.map(product => (
-                                    <div key={product._id}>{product.name} (Qty: {product.quantity})</div>
+                                {order.productsOrdered.map((product, index) => (
+                                    <div key={index}>
+                                        {product.productId?.name || 'Unknown Product'} (Qty: {product.quantity})
+                                    </div>
                                 ))}
                             </td>
-                            <td>PHP {order.totalPrice}</td>
+                            <td>PHP {order.totalPrice.toLocaleString()}</td>
                             <td>{order.status}</td>
                         </tr>
                     ))}
