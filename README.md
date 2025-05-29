@@ -24,13 +24,12 @@
   - Add to Cart
   - Get All Cart
   - Update Quantity
-
-- Stephen
   - Subtotal for each item
   - Total price for all items
   - Remove item from cart
   - Clear all items from cart
 
-
 ### S74 - Checkout, Stretch Goals, Deployment
-- Stephen
+- Gia
+  - Admin view: retrieve all user orders
+  - Checkout and checkout success page
