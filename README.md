@@ -30,6 +30,12 @@
   - Clear all items from cart
 
 ### S74 - Checkout, Stretch Goals, Deployment
+- Stephen
+  - Bootstrap frontend design
+
 - Gia
   - Admin view: retrieve all user orders
   - Checkout and checkout success page
+  - Product images public folder, product image map
+  - Backend updates
+  - Debugging and deployment
