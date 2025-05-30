@@ -34,7 +34,7 @@ export default function UpdateProduct({ product, show, handleClose, fetchData })
             const response = await fetch(
                 `${process.env.REACT_APP_API_BASE_URL}/products/${product._id}/update`,
                 {
-                    method: 'PUT',
+                    method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
