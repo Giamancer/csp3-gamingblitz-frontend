@@ -101,6 +101,7 @@ export default function UserOrders() {
                             <Table striped bordered hover responsive className="mb-0 align-middle"> {/* Remove bottom margin if inside Card.Body without padding */}
                                 <thead className="table-dark text-center"> {/* Darker header for contrast */}
                                     <tr>
+                                        <th>Email</th>
                                         <th>Order ID</th>
                                         <th>Date Purchased</th>
                                         <th>Product(s)</th>
@@ -109,17 +110,17 @@ export default function UserOrders() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {orders.map(order => (
-                                        <tr key={order._id} className="text-center">
-                                            <td>{order._id}</td>
-                                            {/* Format date for better readability */}
-                                            <td>{new Date(order.purchasedOn).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td>
-                                            <td>
-                                                {order.productsOrdered.map((product, index) => (
-                                                    <div key={index} className="py-1">
-                                                        <strong className="text-info">{product.productId?.name || 'Unknown Product'}</strong> (Qty: {product.quantity})
-                                                    </div>
-                                                ))}
+                                {orders.map(order => (
+                                <tr key={order._id}>
+                                    <td>{order.userId?.email || 'N/A'}</td>
+                                    <td>{order._id}</td>
+                                    <td>{order.userId?._id || 'N/A'}</td>
+                                    <td>
+                                        {order.productsOrdered.map((product, index) => (
+                                            <div key={index}>
+                                                {product.productId?.name || 'Unknown Product'} (Qty: {product.quantity})
+                                            </div>
+                                        ))}
                                             </td>
                                             <td className="fw-bold text-success">
                                                 ₱{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}

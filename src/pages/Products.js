@@ -83,7 +83,7 @@ export default function Products() {
 
     return (
         <Container className="my-5"> {/* Main container for the products page */}
-            <h1 className="text-center mb-5 display-4 fw-bold text-primary">
+            <h1 className="text-center mx-auto display-5 fw-normal text-primary">
                 {user.isAdmin ? "All Products (Admin View)" : "Available Products"}
             </h1>
             <Row className="justify-content-center"> {/* A row for the content */}

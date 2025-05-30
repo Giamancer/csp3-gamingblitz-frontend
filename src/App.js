@@ -20,6 +20,18 @@ import Error from './pages/Error';
 import UserOrders from './pages/UserOrders';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 
+const ignoreResizeObserverError = (err) => {
+  if (
+    err.message &&
+    err.message.includes('ResizeObserver loop completed') &&
+    typeof err.stopImmediatePropagation === 'function'
+  ) {
+    err.stopImmediatePropagation();
+  }
+};
+
+window.addEventListener('error', ignoreResizeObserverError);
+
 function App() {
   return (
     <UserProvider>

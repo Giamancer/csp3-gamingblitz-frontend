@@ -23,7 +23,7 @@ export default function AppNavbar() {
                 {/* Brand/Logo on the far left */}
                 {/* Use NavLink directly on Navbar.Brand for correct routing */}
                 <Navbar.Brand as={NavLink} to="/" className="fw-bold fs-4 text-primary">
-                    Zuitt Booking {/* Your logo/brand name */}
+                    GamingBlitz {/* Your logo/brand name */}
                 </Navbar.Brand>
 
                 {/* Navbar Toggler for small screens (Hamburger icon) */}
@@ -64,7 +64,6 @@ export default function AppNavbar() {
                                     <>
                                         <Nav.Link as={NavLink} to="/cart">Cart</Nav.Link>
                                         <Nav.Link as={NavLink} to="/profile">Profile</Nav.Link>
-                                        <Nav.Link as={NavLink} to="/userOrders">My Orders</Nav.Link> {/* Added for regular users too */}
                                         <Nav.Link as={NavLink} to="/logout">Logout</Nav.Link>
                                     </>
                                 : // If user is not logged in

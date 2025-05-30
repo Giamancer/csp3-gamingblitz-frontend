@@ -29,7 +29,7 @@ export default function ArchiveProduct({ product, isActive, fetchData }) {
     };
 
     const activateToggle = () => {
-        fetch(`h${process.env.REACT_APP_API_BASE_URL}/products/${productId}/activate`, {
+        fetch(`${process.env.REACT_APP_API_BASE_URL}/products/${productId}/activate`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
